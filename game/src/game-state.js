@@ -2,7 +2,7 @@
 // by river boat; the seven-lantern quest; stars, discoveries, villagers,
 // animals, particles and the turning day.
 
-import { LANTERNS, DISCOVERIES, START, BIKE_HOME, BOAT_HOME, walkable, sailable, isRoad, isWater, nearestUnlit } from './world-data.js';
+import { LANTERNS, DISCOVERIES, START, BIKE_HOME, BOAT_HOME, ROADS, walkable, sailable, isRoad, isWater, nearestUnlit, distToPolyline } from './world-data.js';
 import { buildEntities } from './entities.js';
 
 export function createState() {
@@ -121,19 +121,22 @@ export function nearestInteractable(state) {
   const p = state.player;
   if (state.mode === 'foot') {
     for (const l of state.lanterns) {
-      if (!l.lit && Math.hypot(l.x - p.x, l.y - p.y) < (l.id === 'lighthouse' ? 175 : 112)) {
+      if (!l.lit && Math.hypot(l.x - p.x, l.y - p.y) < (l.id === 'lighthouse' ? 185 : 126)) {
         return { kind: 'lantern', lantern: l, label: `Light the ${l.name} lantern` };
       }
     }
+    const bikeD = Math.hypot(state.bike.x - p.x, state.bike.y - p.y);
+    const boatD = Math.hypot(state.boat.x - p.x, state.boat.y - p.y);
+    // Standing right at a vehicle means you want the vehicle, not small talk.
+    if (bikeD < 74 && bikeD <= boatD) return { kind: 'mount-bike', label: 'Ride the trail bike' };
+    if (boatD < 92) return { kind: 'mount-boat', label: 'Sail the river boat' };
     for (const npc of state.npcs) {
       if (Math.hypot(npc.x - p.x, npc.y - p.y) < 92) {
         return { kind: 'talk', npc, label: `Talk to ${npc.name}` };
       }
     }
-    const bikeD = Math.hypot(state.bike.x - p.x, state.bike.y - p.y);
-    const boatD = Math.hypot(state.boat.x - p.x, state.boat.y - p.y);
     if (bikeD < 100 && bikeD <= boatD) return { kind: 'mount-bike', label: 'Ride the trail bike' };
-    if (boatD < 125) return { kind: 'mount-boat', label: 'Sail the river boat' };
+    if (boatD < 148) return { kind: 'mount-boat', label: 'Sail the river boat' };
     return null;
   }
   return { kind: 'dismount', label: state.mode === 'bike' ? 'Hop off the bike' : 'Step ashore' };
@@ -207,17 +210,23 @@ export function interact(state) {
       state.events.push({ type: 'mount' });
       return true;
     }
-    // Boat: only step off where a bank is within reach.
-    for (let i = 0; i < 16; i++) {
-      const a = i / 16 * Math.PI * 2;
+    // Boat: step ashore on the bank nearest a road, so you land by a path
+    // instead of stranded on the far shore.
+    let best = null, bestRoad = Infinity;
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2;
       const tx = state.boat.x + Math.cos(a) * 152;
       const ty = state.boat.y + Math.sin(a) * 152;
-      if (walkable(tx, ty)) {
-        state.mode = 'foot';
-        p.x = tx; p.y = ty;
-        state.events.push({ type: 'splash' });
-        return true;
-      }
+      if (!walkable(tx, ty)) continue;
+      let roadD = Infinity;
+      for (const road of ROADS) roadD = Math.min(roadD, distToPolyline(tx, ty, road));
+      if (roadD < bestRoad) { bestRoad = roadD; best = [tx, ty]; }
+    }
+    if (best) {
+      state.mode = 'foot';
+      p.x = best[0]; p.y = best[1];
+      state.events.push({ type: 'splash' });
+      return true;
     }
     state.events.push({ type: 'deny' });
     toast(state, 'Too deep here', 'Sail closer to a bank, then press E');

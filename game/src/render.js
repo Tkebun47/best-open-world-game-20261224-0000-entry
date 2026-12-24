@@ -47,6 +47,7 @@ function drawEntity(ctx, state, e, sx, sy, z, night) {
     }
     case 'lighthouse': S.drawLighthouse(ctx, sx, sy, e.s * z, t, night); break;
     case 'waterfall': S.drawWaterfall(ctx, sx, sy, e.s * z, t); break;
+    case 'ford': S.drawFord(ctx, sx, sy, e.s * z, e.angle); break;
     case 'windmill': S.drawWindmill(ctx, sx, sy, e.s * z, t); break;
     case 'shrine': S.drawShrine(ctx, sx, sy, e.s * z, t, night); break;
     case 'cave': S.drawCave(ctx, sx, sy, e.s * z, t); break;

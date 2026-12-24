@@ -43,6 +43,8 @@ export function buildEntities() {
   colliders.push({ x: 4660, y: 2930, r: 58 });
   add('waterfall', 860, 600, 1);
   add('bridge', 0, 0, 1);
+  add('ford', 2845, 2565, 1, { angle: 0.343 });
+  add('ford', 1715, 1310, 1, { angle: -1.02 });
   add('windmill', 3550, 1850, 1);
   colliders.push({ x: 3550, y: 1830, r: 52 });
   add('shrine', 4250, 800, 1);

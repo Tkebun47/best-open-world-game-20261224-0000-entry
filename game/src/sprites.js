@@ -553,6 +553,44 @@ export function drawBridge(ctx, x1, x2, y, s, time) {
   }
 }
 
+export function drawFord(ctx, x, y, s, angle) {
+  // Low plank bridge on posts where the coast road crosses the river.
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = 'rgba(16,60,80,0.3)';
+  ctx.beginPath(); ctx.ellipse(0, 34 * s, 150 * s, 24 * s, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#7a5226';
+  for (const px of [-110, -40, 40, 110]) {
+    ctx.fillRect(px * s - 5 * s, 6 * s, 10 * s, 44 * s);
+  }
+  ctx.fillStyle = '#a97a46';
+  ctx.beginPath(); ctx.roundRect(-155 * s, -34 * s, 310 * s, 68 * s, 10 * s); ctx.fill();
+  ctx.fillStyle = 'rgba(255,230,180,0.3)';
+  ctx.fillRect(-155 * s, -12 * s, 310 * s, 22 * s);
+  ctx.strokeStyle = 'rgba(107,68,35,0.55)';
+  ctx.lineWidth = 2.4 * s;
+  for (let px = -140; px <= 140; px += 28) {
+    ctx.beginPath(); ctx.moveTo(px * s, -34 * s); ctx.lineTo(px * s, 34 * s); ctx.stroke();
+  }
+  ctx.strokeStyle = '#6b4423';
+  ctx.lineWidth = 5 * s;
+  for (const side of [-34, 34]) {
+    ctx.beginPath(); ctx.moveTo(-155 * s, side * s); ctx.lineTo(155 * s, side * s); ctx.stroke();
+    ctx.lineWidth = 3.4 * s;
+    ctx.beginPath(); ctx.moveTo(-155 * s, (side - Math.sign(side) * 20) * s);
+    ctx.lineTo(155 * s, (side - Math.sign(side) * 20) * s); ctx.stroke();
+    ctx.lineWidth = 5 * s;
+    for (let px = -140; px <= 140; px += 40) {
+      ctx.beginPath();
+      ctx.moveTo(px * s, side * s);
+      ctx.lineTo(px * s, (side - Math.sign(side) * 20) * s);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 export function drawWindmill(ctx, x, y, s, time) {
   shadow(ctx, x + 12 * s, y + 6 * s, 54 * s, 15 * s);
   ctx.fillStyle = '#e8ddc4';

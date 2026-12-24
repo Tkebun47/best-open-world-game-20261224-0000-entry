@@ -21,7 +21,7 @@ export const RIVER = [
   [2950, 1950], [2780, 2550], [2920, 3150], [3060, 3650],
 ];
 export const RIVER_HALF = 82;
-export const LAKE = { x: 950, y: 920, rx: 430, ry: 265 };
+export const LAKE = { x: 950, y: 920, rx: 395, ry: 265 };
 
 // The suspension bridge deck, west bank to east bank over the river bend.
 export const BRIDGE = { x1: 2280, x2: 2960, y: 1500, half: 36 };
@@ -30,7 +30,7 @@ export const BRIDGE = { x1: 2280, x2: 2960, y: 1500, half: 36 };
 export const ROADS = [
   [[2550, 2360], [2500, 1980], [2380, 1600], [2320, 1500]],              // village -> bridge west
   [[2920, 1500], [3250, 1680], [3550, 1850], [3980, 1420], [4250, 960]], // bridge east -> windmill -> shrine
-  [[2320, 1500], [1900, 1400], [1520, 1080], [1360, 940]],               // bridge west -> waterfall shore
+  [[2320, 1500], [2150, 1620], [1900, 1580], [1760, 1400], [1600, 1150], [1400, 950]], // bridge west -> ford -> waterfall shore
   [[2500, 2400], [1920, 2400], [1360, 2380]],                            // village -> rice terraces
   [[2420, 2520], [1650, 2920], [900, 3120], [790, 3100]],                // village -> coral beach
   [[2680, 2480], [3520, 2780], [4280, 3010], [4520, 3070]],              // village -> lighthouse
@@ -87,6 +87,13 @@ export function shoreY(x) {
   return 3400 + 80 * Math.sin(x / 720) + 46 * Math.sin(x / 311 + 1.7);
 }
 
+// A low wooden ford where the coast road crosses the river south of the
+// village; boats slip under it, feet and wheels cross over it.
+export const FORDS = [
+  { x: 2845, y: 2565, r: 155, angle: 0.343 },   // coast road crossing
+  { x: 1715, y: 1310, r: 165, angle: -1.02 },   // waterfall road crossing
+];
+
 export function onBridge(x, y) {
   return x >= BRIDGE.x1 && x <= BRIDGE.x2 && Math.abs(y - BRIDGE.y) <= BRIDGE.half;
 }
@@ -119,6 +126,7 @@ export function inTerraces(x, y) {
 export function walkable(x, y) {
   if (x < 60 || y < 60 || x > WORLD_W - 60 || y > WORLD_H - 40) return false;
   if (onBridge(x, y)) return true;
+  for (const ford of FORDS) if (Math.hypot(x - ford.x, y - ford.y) < ford.r) return true;
   return !isWater(x, y);
 }
 
