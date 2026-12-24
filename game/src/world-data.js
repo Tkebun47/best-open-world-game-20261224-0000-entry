@@ -57,8 +57,8 @@ export const DISCOVERIES = [
   { id: 'dock',     name: 'River Dock',    x: 2660, y: 2460 },
 ];
 
-export const START = { x: 2550, y: 2640 };
-export const BIKE_HOME = { x: 2408, y: 2436 };
+export const START = { x: 2180, y: 2600 }; // hill west of the village, valley in view
+export const BIKE_HOME = { x: 2360, y: 2505 };
 export const BOAT_HOME = { x: 2796, y: 2520 };
 export const VOLCANO = { x: 4480, y: 430 };
 export const LIGHTHOUSE = { x: 4660, y: 2960 };

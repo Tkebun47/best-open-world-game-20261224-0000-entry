@@ -75,11 +75,20 @@ export function paintTerrain() {
   for (let ring = 7; ring >= 1; ring--) {
     const rx = TERRACE.rx * ring / 7, ry = TERRACE.ry * ring / 7;
     const water = ring % 2 === 0;
-    blob(ctx, TERRACE.x, TERRACE.y + (7 - ring) * 10, rx, ry, water ? '#7fc7bd' : '#69b455');
+    const cx = TERRACE.x + Math.sin(ring * 2.3) * 34;
+    const cy = TERRACE.y + (7 - ring) * 12 + Math.cos(ring * 1.7) * 16;
+    blob(ctx, cx, cy, rx, ry, water ? '#7fc7bd' : '#69b455');
     ctx.strokeStyle = 'rgba(90,64,32,0.55)';
     ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.ellipse(TERRACE.x, TERRACE.y + (7 - ring) * 10, rx, ry, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    // bund paths breaking the rings
+    ctx.strokeStyle = 'rgba(160,120,70,0.8)';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(cx + rx * 0.55, cy + ry * 0.82);
+    ctx.lineTo(cx + rx * 0.78, cy + ry * 0.6);
     ctx.stroke();
     if (water) {
       ctx.strokeStyle = 'rgba(255,255,255,0.35)';

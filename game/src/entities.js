@@ -99,11 +99,11 @@ export function buildEntities() {
     if (sand && rng() < 0.72) add('palm', x, y, 0.85 + rng() * 0.5, { lean: rng() < 0.5 ? -1 : 1 });
     else if (y < 1150 && rng() < 0.75) add('pine', x, y, 0.85 + rng() * 0.55);
     else if (sand) continue;
-    else add('tree', x, y, 0.8 + rng() * 0.55, { tone: rng() < 0.5 });
+    else add('tree', x, y, 0.8 + rng() * 0.55, { tone: rng() < 0.07 ? 2 : rng() < 0.5 ? 1 : 0 });
     planted++;
   }
-  for (let i = 0; i < 46; i++) {
-    const a = rng() * Math.PI * 2, r = 60 + rng() * 300;
+  for (let i = 0; i < 30; i++) {
+    const a = rng() * Math.PI * 2, r = 90 + rng() * 260;
     const x = 3650 + Math.cos(a) * r, y = 2700 + Math.sin(a) * r * 0.72;
     if (!isWater(x, y) && !isRoad(x, y)) add('bamboo', x, y, 0.85 + rng() * 0.5);
   }

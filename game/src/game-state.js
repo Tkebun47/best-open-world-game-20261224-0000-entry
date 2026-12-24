@@ -31,7 +31,7 @@ export function createState() {
     toasts: [],
     speech: null,
     events: [],
-    cam: { x: 2550, y: 2250, zoom: 0.42 },
+    cam: { x: 2880, y: 1890, zoom: 0.305 },
     mapOpen: false,
     clickTarget: null,
     stepTimer: 0,
@@ -435,7 +435,7 @@ export function update(state, input, dt) {
 
   // Camera: cover vista, follow with lookahead, win pull-back.
   let goalX = p.x + p.vx * 0.32, goalY = p.y + p.vy * 0.32 - 40, goalZoom = input.zoom || 1;
-  if (state.phase === 'cover') { goalX = 2700; goalY = 1900; goalZoom = 0.34; }
+  if (state.phase === 'cover') { goalX = 2880; goalY = 1890; goalZoom = 0.305; }
   if (state.phase === 'win') { goalX = 2620; goalY = 2150; goalZoom = 0.5; }
   const k = Math.min(1, dt * (state.phase === 'play' ? 3.4 : 1.6));
   state.cam.x += (goalX - state.cam.x) * k;

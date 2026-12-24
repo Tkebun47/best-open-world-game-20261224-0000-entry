@@ -204,7 +204,7 @@ export function drawWorld(ctx, state, terrain) {
   drawList.push({ sortY: state.player.y + 2, draw: () => {
     const p = state.player;
     const [sx, sy] = worldToScreen(state, p.x, p.y);
-    const s = Math.max(0.72, z);
+    const s = state.phase === 'cover' ? 0.95 : Math.max(0.72, z);
     if (state.phase === 'cover') {
       const pulse = 1 + Math.sin(state.time * 3) * 0.14;
       ctx.strokeStyle = 'rgba(255,197,66,0.95)';
@@ -334,7 +334,8 @@ export function drawWorld(ctx, state, terrain) {
   // Interaction prompt above the keeper.
   if (state.phase === 'play' && !state.mapOpen) {
     const near = nearestInteractable(state);
-    if (near) {
+    const tooFast = near && near.kind === 'dismount' && state.player.speed > 95;
+    if (near && !tooFast) {
       const [sx, sy] = worldToScreen(state, state.player.x, state.player.y);
       const key = near.kind === 'mount-bike' || near.kind === 'mount-boat' || near.kind === 'dismount' ? 'E' : 'F';
       promptPill(ctx, sx, sy - 104 * Math.max(0.72, z), key, near.label);

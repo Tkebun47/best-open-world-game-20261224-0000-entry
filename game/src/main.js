@@ -82,7 +82,7 @@ function stageShot(name) {
   if (name === 'cover') {
     state.phase = 'cover';
     state.hour = 9.1;
-    state.cam = { x: 2700, y: 1900, zoom: 0.34 };
+    state.cam = { x: 2880, y: 1890, zoom: 0.305 };
   } else if (name === 'map') {
     state.phase = 'play';
     state.hour = 10.2;
@@ -96,18 +96,19 @@ function stageShot(name) {
     state.cam = { x: 2550, y: 2380, zoom: 1 };
   } else if (name === 'boat') {
     state.phase = 'play';
-    state.hour = 16.85;
+    state.hour = 16.7;
     state.mode = 'boat';
-    state.boat.x = 2895; state.boat.y = 1865;
-    state.boat.angle = -2.28;
+    state.boat.x = 1120; state.boat.y = 1040;
+    state.boat.angle = -0.62;
     state.boat.speed = 310;
+    state.player.speed = 310;
     state.player.x = state.boat.x; state.player.y = state.boat.y;
     state.player.dirX = Math.cos(state.boat.angle);
     state.player.dirY = Math.sin(state.boat.angle);
     state.lanterns[0].lit = true;
     state.lanterns[1].lit = true;
     state.starCount = 9;
-    state.cam = { x: 2760, y: 1720, zoom: 1.0 };
+    state.cam = { x: 1120, y: 900, zoom: 0.92 };
     for (let i = 0; i < 26; i++) {
       state.particles.push({
         x: state.boat.x - Math.cos(state.boat.angle) * (40 + i * 9) + (Math.random() - 0.5) * 44,
@@ -124,13 +125,13 @@ function stageShot(name) {
     state.starCount = 23;
     ['village', 'terraces', 'beach', 'waterfall', 'bridge', 'lighthouse', 'shrine', 'windmill', 'dock']
       .forEach((id) => state.found.add(id));
-    state.player.x = 4548; state.player.y = 3085;
-    state.player.dirX = 0.3; state.player.dirY = 1;
+    state.player.x = 4620; state.player.y = 3120;
+    state.player.dirX = -0.4; state.player.dirY = 1;
     state.bike.x = 4460; state.bike.y = 3110; state.bike.angle = 0.4;
-    state.cam = { x: 4580, y: 2890, zoom: 0.94 };
+    state.cam = { x: 4250, y: 2820, zoom: 0.88 };
     const colors = ['#ffd76e', '#ff8c42', '#7fe3e0', '#e86aa8', '#fff3c4'];
     for (let burstI = 0; burstI < 4; burstI++) {
-      const fx = 4200 + burstI * 300, fy = 2380 + (burstI % 2) * 190;
+      const fx = [3850, 4750, 3980, 4880][burstI], fy = [2480, 2520, 2400, 2580][burstI];
       for (let i = 0; i < 34; i++) {
         const a = i / 34 * Math.PI * 2;
         const v = 130 + (i % 5) * 26;
@@ -175,8 +176,8 @@ function frame(now) {
   drawWorld(ctx, state, terrain);
   if (state.phase === 'cover') drawCover(ctx, state);
   else {
-    drawHud(ctx, state, terrain);
     if (state.mapOpen) drawBigMap(ctx, state, terrain);
+    else drawHud(ctx, state, terrain);
     if (state.phase === 'win') drawWin(ctx, state);
   }
 }

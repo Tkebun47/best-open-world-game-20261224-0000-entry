@@ -27,7 +27,7 @@ export function drawRoundTree(ctx, x, y, s, tone) {
   shadow(ctx, x + 8 * s, y + 4 * s, 34 * s, 11 * s);
   ctx.fillStyle = '#6b4423';
   ctx.fillRect(x - 5 * s, y - 34 * s, 10 * s, 36 * s);
-  const greens = tone ? ['#2c7a3c', '#37934a', '#4cab58'] : ['#256b34', '#2f8542', '#43a050'];
+  const greens = tone === 2 ? ['#c96a92', '#e08cae', '#f2b8cc'] : tone ? ['#2c7a3c', '#37934a', '#4cab58'] : ['#256b34', '#2f8542', '#43a050'];
   circle(ctx, x - 22 * s, y - 52 * s, 27 * s, greens[0]);
   circle(ctx, x + 22 * s, y - 54 * s, 29 * s, greens[0]);
   circle(ctx, x, y - 76 * s, 36 * s, greens[1]);
@@ -151,6 +151,17 @@ export function drawHouse(ctx, x, y, s, roof, wall, lit) {
     ctx.moveTo(x + i * 13 * s, y - (104 - Math.abs(i) * 9) * s);
     ctx.lineTo(x + i * 15 * s, y - 54 * s);
     ctx.stroke();
+  }
+  ctx.fillStyle = '#8b9494';
+  ctx.fillRect(x + 30 * s, y - 104 * s, 13 * s, 30 * s);
+  ctx.fillStyle = '#6e7a7c';
+  ctx.fillRect(x + 27 * s, y - 108 * s, 19 * s, 7 * s);
+  if (lit) {
+    for (let i = 0; i < 3; i++) {
+      const puff = (performance.now() / 2600 + i / 3 + x * 0.001) % 1;
+      circle(ctx, x + 36 * s + puff * 16 * s, y - 112 * s - puff * 34 * s,
+        (4 + puff * 7) * s, `rgba(240,244,246,${0.4 * (1 - puff)})`);
+    }
   }
   rrect(ctx, x - 13 * s, y - 44 * s, 26 * s, 46 * s, 8 * s, '#6b4423');
   circle(ctx, x + 7 * s, y - 22 * s, 2.6 * s, '#ffd76e');
@@ -330,6 +341,25 @@ export function drawWaterfall(ctx, x, y, s, time) {
   ctx.moveTo(x - 250 * s, y - 60 * s); ctx.lineTo(x - 90 * s, y - 150 * s);
   ctx.lineTo(x - 30 * s, y + 260 * s); ctx.lineTo(x - 190 * s, y + 260 * s);
   ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(52,64,60,0.5)';
+  ctx.lineWidth = 5 * s;
+  for (let i = 0; i < 6; i++) {
+    const sy = y - 90 * s + i * 56 * s;
+    ctx.beginPath();
+    ctx.moveTo(x - 272 * s + i * 12 * s, sy);
+    ctx.quadraticCurveTo(x - 120 * s, sy + 22 * s, x - 58 * s, sy + 6 * s);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x + 84 * s, sy + 10 * s);
+    ctx.quadraticCurveTo(x + 190 * s, sy + 30 * s, x + 282 * s - i * 10 * s, sy + 4 * s);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(63,125,70,0.75)';
+  for (const [mx, my, mr] of [[-190, -40, 52], [196, -16, 60], [-238, 96, 44], [238, 120, 48], [150, -96, 40]]) {
+    ctx.beginPath();
+    ctx.ellipse(x + mx * s, y + my * s, mr * s, mr * 0.42 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.fillStyle = '#3f7d46';
   ctx.beginPath();
   ctx.ellipse(x, y - 138 * s, 270 * s, 52 * s, 0, 0, Math.PI * 2);
@@ -362,74 +392,160 @@ export function drawWaterfall(ctx, x, y, s, time) {
     const my = bot - 8 * s - (i % 3) * 16 * s;
     circle(ctx, mx, my, (26 + (i * 13) % 22) * s, 'rgba(240,252,255,0.4)');
   }
-  ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
   ctx.lineWidth = 5 * s;
-  ctx.beginPath(); ctx.ellipse(fx, bot + 14 * s, 130 * s, 26 * s, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(fx, bot + 20 * s, 185 * s, 36 * s, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineCap = 'round';
+  for (const [fr, fy2, a0] of [[130, 14, 0.15], [185, 22, 0.5], [238, 30, 0.05]]) {
+    for (let seg = 0; seg < 3; seg++) {
+      ctx.beginPath();
+      ctx.ellipse(fx, bot + fy2 * s, fr * s, fr * 0.2 * s, 0,
+        a0 + seg * 2.1 + Math.sin(time * 1.4 + seg) * 0.06,
+        a0 + seg * 2.1 + 1.25);
+      ctx.stroke();
+    }
+  }
 }
 
 export function drawBridge(ctx, x1, x2, y, s, time) {
-  // deck planks with a gentle sag, rope rails, two stone towers
-  const sag = (t) => Math.sin(t * Math.PI) * 26 * s;
-  ctx.fillStyle = 'rgba(16,60,80,0.35)';
+  // A plank deck with a gentle sag, stone towers, parabolic main cables,
+  // hangers, rail posts and pennant flags over the river bend.
+  const sag = (t) => Math.sin(t * Math.PI) * 24 * s;
+  const cableY = (t) => y + sag(t) - (42 + 76 * Math.pow(Math.abs(2 * t - 1), 1.7)) * s;
+  ctx.fillStyle = 'rgba(16,60,80,0.32)';
   ctx.beginPath();
-  ctx.ellipse((x1 + x2) / 2, y + 66 * s, (x2 - x1) / 2, 30 * s, 0, 0, Math.PI * 2);
+  ctx.ellipse((x1 + x2) / 2, y + 78 * s, (x2 - x1) / 2, 28 * s, 0, 0, Math.PI * 2);
   ctx.fill();
-  for (const tx of [x1 + 60 * s, x2 - 60 * s]) {
-    ctx.fillStyle = '#7d8587';
-    ctx.fillRect(tx - 20 * s, y - 128 * s, 40 * s, 168 * s);
-    ctx.fillStyle = '#98a1a3';
-    ctx.fillRect(tx - 26 * s, y - 140 * s, 52 * s, 16 * s);
-    ctx.fillStyle = '#5d6668';
-    ctx.fillRect(tx - 8 * s, y - 96 * s, 16 * s, 60 * s);
-  }
-  // main cables
+  // far cable + hangers behind the deck
   ctx.strokeStyle = '#4a3620';
-  ctx.lineWidth = 5 * s;
-  for (const side of [-30, 30]) {
-    ctx.beginPath();
-    ctx.moveTo(x1, y + side * s - 6 * s);
-    ctx.quadraticCurveTo(x1 + 60 * s, y + side * s - 132 * s, (x1 + x2) / 2, y + side * s - 34 * s + sag(0.5));
-    ctx.quadraticCurveTo(x2 - 60 * s, y + side * s - 132 * s, x2, y + side * s - 6 * s);
-    ctx.stroke();
+  ctx.lineWidth = 4.6 * s;
+  ctx.beginPath();
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const px = x1 + (x2 - x1) * t, py = cableY(t) - 26 * s;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
   }
-  // hangers
-  ctx.strokeStyle = 'rgba(74,54,32,0.8)';
-  ctx.lineWidth = 2.6 * s;
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(74,54,32,0.75)';
+  ctx.lineWidth = 2.4 * s;
   for (let i = 1; i < 16; i++) {
     const t = i / 16;
     const hx = x1 + (x2 - x1) * t;
-    const deckY = y + sag(t);
-    const cableY = y - 34 * s + sag(t) - Math.sin(t * Math.PI) * -58 * s - 58 * s + Math.abs(t - 0.5) * 116 * s;
-    for (const side of [-30, 30]) {
-      ctx.beginPath(); ctx.moveTo(hx, cableY + side * s); ctx.lineTo(hx, deckY + side * s); ctx.stroke();
-    }
+    ctx.beginPath();
+    ctx.moveTo(hx, cableY(t) - 26 * s);
+    ctx.lineTo(hx, y - 30 * s + sag(t));
+    ctx.stroke();
   }
-  // deck
-  for (let i = 0; i < 34; i++) {
+  // stone towers
+  for (const tx of [x1 + 58 * s, x2 - 58 * s]) {
+    ctx.fillStyle = '#7d8587';
+    ctx.fillRect(tx - 19 * s, y - 116 * s, 38 * s, 158 * s);
+    ctx.fillStyle = '#98a1a3';
+    ctx.fillRect(tx - 25 * s, y - 128 * s, 50 * s, 15 * s);
+    ctx.fillStyle = 'rgba(70,80,82,0.55)';
+    for (let r = 0; r < 5; r++) ctx.fillRect(tx - 19 * s, y - (96 - r * 28) * s, 38 * s, 3.4 * s);
+    ctx.fillStyle = '#5d6668';
+    ctx.fillRect(tx - 8 * s, y - 88 * s, 16 * s, 54 * s);
+  }
+  // deck surface: warm planks, worn centre strip, seams across
+  const deckTop = (t) => y - 30 * s + sag(t);
+  const deckBot = (t) => y + 24 * s + sag(t);
+  ctx.beginPath();
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const px = x1 + (x2 - x1) * t;
+    if (i === 0) ctx.moveTo(px, deckTop(t)); else ctx.lineTo(px, deckTop(t));
+  }
+  for (let i = 24; i >= 0; i--) {
+    const t = i / 24;
+    ctx.lineTo(x1 + (x2 - x1) * t, deckBot(t));
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#b98a52';
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255,230,180,0.35)';
+  ctx.fillRect(x1, y - 14 * s, x2 - x1, 20 * s);
+  ctx.strokeStyle = 'rgba(107,68,35,0.5)';
+  ctx.lineWidth = 2.2 * s;
+  for (let i = 0; i <= 34; i++) {
     const t = i / 34;
     const px = x1 + (x2 - x1) * t;
-    const py = y + sag(t);
-    ctx.fillStyle = i % 2 ? '#9a6c3c' : '#a97a46';
-    ctx.fillRect(px, py - 34 * s, (x2 - x1) / 34 - 2, 68 * s);
-  }
-  ctx.strokeStyle = '#6b4423';
-  ctx.lineWidth = 5 * s;
-  for (const side of [-34, 34]) {
     ctx.beginPath();
-    for (let i = 0; i <= 20; i++) {
-      const t = i / 20;
-      const px = x1 + (x2 - x1) * t, py = y + side * s + sag(t);
+    ctx.moveTo(px, deckTop(t));
+    ctx.lineTo(px, deckBot(t));
+    ctx.stroke();
+  }
+  ctx.restore();
+  // front skirt with support posts dropping toward the water
+  ctx.beginPath();
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const px = x1 + (x2 - x1) * t;
+    if (i === 0) ctx.moveTo(px, deckBot(t)); else ctx.lineTo(px, deckBot(t));
+  }
+  for (let i = 24; i >= 0; i--) {
+    const t = i / 24;
+    ctx.lineTo(x1 + (x2 - x1) * t, deckBot(t) + 17 * s);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#7a5226';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(60,38,18,0.8)';
+  ctx.lineWidth = 4 * s;
+  for (let i = 1; i < 12; i++) {
+    const t = i / 12;
+    const px = x1 + (x2 - x1) * t;
+    ctx.beginPath();
+    ctx.moveTo(px, deckBot(t) + 15 * s);
+    ctx.lineTo(px, deckBot(t) + 44 * s);
+    ctx.stroke();
+  }
+  // edge beams and rail posts, far and near
+  for (const [edge, railH] of [[deckTop, 30], [deckBot, 24]]) {
+    ctx.strokeStyle = '#6b4423';
+    ctx.lineWidth = 5 * s;
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const px = x1 + (x2 - x1) * t, py = edge(t);
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     }
     ctx.stroke();
+    ctx.lineWidth = 3.6 * s;
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const px = x1 + (x2 - x1) * t, py = edge(t) - railH * s;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.lineWidth = 3.2 * s;
+    for (let i = 0; i <= 17; i++) {
+      const t = i / 17;
+      const px = x1 + (x2 - x1) * t;
+      ctx.beginPath();
+      ctx.moveTo(px, edge(t));
+      ctx.lineTo(px, edge(t) - railH * s);
+      ctx.stroke();
+    }
   }
-  // pennant flags along the rails
+  // near cable over the rail
+  ctx.strokeStyle = '#4a3620';
+  ctx.lineWidth = 4.6 * s;
+  ctx.beginPath();
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const px = x1 + (x2 - x1) * t, py = cableY(t) + 26 * s;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  // pennant flags along the far rail
   const flagColors = ['#e4572e', '#ffb52e', '#2fa8b8', '#e86aa8'];
   for (let i = 0; i < 13; i++) {
     const t = (i + 0.5) / 13;
     const px = x1 + (x2 - x1) * t;
-    const py = y - 40 * s + sag(t) + Math.sin(time * 3 + i) * 2 * s;
+    const py = deckTop(t) - 30 * s + Math.sin(time * 3 + i) * 2 * s;
     ctx.fillStyle = flagColors[i % 4];
     ctx.beginPath();
     ctx.moveTo(px - 11 * s, py); ctx.lineTo(px + 11 * s, py); ctx.lineTo(px, py + 20 * s);
