@@ -128,8 +128,8 @@ export function nearestInteractable(state) {
     const bikeD = Math.hypot(state.bike.x - p.x, state.bike.y - p.y);
     const boatD = Math.hypot(state.boat.x - p.x, state.boat.y - p.y);
     // Standing right at a vehicle means you want the vehicle, not small talk.
-    if (bikeD < 74 && bikeD <= boatD) return { kind: 'mount-bike', label: 'Ride the trail bike' };
-    if (boatD < 92) return { kind: 'mount-boat', label: 'Sail the river boat' };
+    if (bikeD < 92 && bikeD <= boatD) return { kind: 'mount-bike', label: 'Ride the trail bike' };
+    if (boatD < 132) return { kind: 'mount-boat', label: 'Sail the river boat' };
     for (const npc of state.npcs) {
       if (Math.hypot(npc.x - p.x, npc.y - p.y) < 92) {
         return { kind: 'talk', npc, label: `Talk to ${npc.name}` };
