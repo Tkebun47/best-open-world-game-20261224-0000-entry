@@ -1,12 +1,15 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// LENTERA VALLEY — entry for best-open-world-game-20261224-0000 (Node 22, standard library
+// only). The game is this directory's game/ folder: plain static files a desktop browser loads
+// offline (game/index.html plus its ES modules under game/src/, procedural canvas art and
+// original WebAudio, no library and no network request). You are the lantern keeper of a
+// tropical valley island: walk, run and jump on foot, ride the trail motorbike and sail the
+// river boat, follow the compass, minimap and parchment map, and light the 7 lantern towers
+// at the village, rice terraces, coral beach, waterfall lake, suspension bridge, lighthouse
+// cliff and volcano shrine before the day fades to night. This program hands the entry in: it
+// copies game/ and screenshots/ from beside this file to /output and writes
+// /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
+// The four screenshots in screenshots/ are real renders of the game (cover vista, big map,
+// boat crossing, win at dusk); the first by name is the cover.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
